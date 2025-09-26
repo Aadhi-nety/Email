@@ -1,4 +1,4 @@
-# Email Management System
+# EmailBox - AI-Powered Email Aggregator
 
 ## Overview
 A full-stack email management system for sending, receiving, and organizing emails. Built for smooth user experience with a **React frontend** and **Node.js backend**. Supports **Docker** for easy setup.
