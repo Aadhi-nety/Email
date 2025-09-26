@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  accounts     EmailAccount[]
+}
+
+model EmailAccount {
+  id               String      @id @default(cuid())
+  user             User        @relation(fields: [userId], references: [id])
+  userId           String
+  provider         String
+  imapHost         String
+  imapPort         Int
+  imapSecure       Boolean     @default(true)
+  smtpHost         String
+  smtpPort         Int
+  smtpSecure       Boolean     @default(true)
+  username         String
+  passwordEnc      String
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  emails           Email[]
+}
+
+model Folder {
+  id        String  @id @default(cuid())
+  name      String
+  slug      String  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  emails    Email[]
+}
+
+enum CategoryLabel {
+  INTERESTED
+  MEETING_BOOKED
+  NOT_INTERESTED
+  SPAM
+  OUT_OF_OFFICE
+  UNCATEGORIZED
+}
+
+model Email {
+  id             String         @id @default(cuid())
+  account        EmailAccount   @relation(fields: [accountId], references: [id])
+  accountId      String
+  messageId      String         @unique
+  subject        String
+  from           String
+  to             String
+  cc             String?
+  bcc            String?
+  date           DateTime
+  snippet        String?
+  textBody       String?
+  htmlBody       String?
+  folder         Folder?        @relation(fields: [folderId], references: [id])
+  folderId       String?
+  isRead         Boolean        @default(false)
+  category       CategoryLabel  @default(UNCATEGORIZED)
+  threadId       String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+
